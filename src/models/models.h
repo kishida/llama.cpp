@@ -494,6 +494,26 @@ struct llama_model_nanbeige : public llama_model_base {
     std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
 };
 
+struct llama_model_meguru : public llama_model_base {
+    llama_model_meguru(const struct llama_model_params & params) : llama_model_base(params) {}
+    void load_arch_hparams(llama_model_loader & ml) override;
+    void load_arch_tensors(llama_model_loader & ml) override;
+
+    int      n_phys     = 0;
+    uint32_t loop_start = 0;
+    uint32_t loop_end   = 0;
+    uint32_t loop_count = 1;
+
+    // map a logical layer to its physical block
+    int layer_phys(int il) const;
+
+    struct graph : public llm_graph_context {
+        graph(const llm_graph_params & params);
+    };
+
+    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+};
+
 struct llama_model_qwen : public llama_model_base {
     llama_model_qwen(const struct llama_model_params & params) : llama_model_base(params) {}
     void load_arch_hparams(llama_model_loader & ml) override;
